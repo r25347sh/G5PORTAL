@@ -369,7 +369,33 @@ window.MultiQuizScanner = MultiQuizScanner;
         lab.appendChild(document.createTextNode(' ' + t));
         container.appendChild(lab);
       });
+    } else if (q.type === 'fill' && q.blanks && typeof q.blanks === 'object' && Object.keys(q.blanks).length > 0) {
+      // Multi-blank fill: render one labeled input per blank key
+      const keys = Object.keys(q.blanks).sort(function(a,b){ return (parseInt(a,10)||0) - (parseInt(b,10)||0); });
+      if (!userAnswers[globalQIdx] || typeof userAnswers[globalQIdx] !== 'object') userAnswers[globalQIdx] = {};
+      keys.forEach(function(k) {
+        const wrap = document.createElement('div');
+        wrap.className = 'fill-blank';
+        wrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin:6px 0;';
+        const lab = document.createElement('label');
+        lab.textContent = '[' + k + ']';
+        lab.style.cssText = 'min-width:2.2em;font-weight:600;';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = '空欄' + k + ' の答え';
+        input.dataset.blankKey = k;
+        input.style.cssText = 'flex:1;';
+        input.addEventListener('input', function() {
+          if (!userAnswers[globalQIdx] || typeof userAnswers[globalQIdx] !== 'object') userAnswers[globalQIdx] = {};
+          userAnswers[globalQIdx][k] = input.value;
+          window.__mqUserAnswers = userAnswers;
+        });
+        wrap.appendChild(lab);
+        wrap.appendChild(input);
+        container.appendChild(wrap);
+      });
     } else if (q.type === 'input' || q.type === 'fill') {
+      // Single input (legacy fill without blanks object, or plain input)
       const input = document.createElement('input');
       input.type = 'text'; input.placeholder = '回答を入力';
       input.addEventListener('input', () => { userAnswers[globalQIdx] = input.value; window.__mqUserAnswers = userAnswers; });
